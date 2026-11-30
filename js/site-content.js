@@ -118,6 +118,7 @@ function applyWifiSteps(steps) {
       <span class="step-num">${idx + 1}</span>
       <h4>${esc(step.title)}</h4>
       <p>${esc(step.description || '')}</p>
+      ${step.image_url ? `<img class="step-img" src="${esc(step.image_url)}" alt="${esc(step.title)}" loading="lazy">` : ''}
     </div>
   `).join('');
 }
