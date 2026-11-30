@@ -539,6 +539,15 @@ button.group-toggle .sidebar-label {
   box-shadow: 0 4px 10px rgba(0,0,0,.12);
 }
 
+.step .step-img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 6px;
+  margin-top: .75rem;
+}
+
 .card .card-img {
   display: block;
   width: 100%;
