@@ -238,11 +238,13 @@ loadQuickLinks();
 
 const painelTiLink = $('#painelTiLink');
 const adminLink = $('#adminLink');
+const ferramentasLink = $('#ferramentasLink');
+const emprestimosLink = $('#emprestimosLink');
+const contentLinks = [painelTiLink, adminLink, ferramentasLink, emprestimosLink].filter(Boolean);
 
-[painelTiLink, adminLink].forEach(link => {
-  link?.addEventListener('click', () => {
-    painelTiLink?.classList.toggle('active', link === painelTiLink);
-    adminLink?.classList.toggle('active', link === adminLink);
+contentLinks.forEach(link => {
+  link.addEventListener('click', () => {
+    contentLinks.forEach(l => l.classList.toggle('active', l === link));
   });
 });
 
