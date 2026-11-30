@@ -377,8 +377,8 @@ $('#loanForm').addEventListener('submit', async (event) => {
 
   const form = readForm();
 
-  if (!form.name || !form.location) {
-    setFormMsg('Preencha o nome e o bloco/sala.', 'error');
+  if (!form.name) {
+    setFormMsg('Preencha o nome.', 'error');
     return;
   }
   if (!form.items.length) {
@@ -448,7 +448,7 @@ function renderOpen() {
           <div class="loan-avatar" aria-hidden="true">${esc(initials(loan.borrower_name))}</div>
           <div class="loan-person-info">
             <h3 title="${esc(loan.borrower_name)}">${esc(loan.borrower_name)}</h3>
-            <p>${esc(loan.location)} · desde ${esc(fmtDate(loan.loaned_at))}</p>
+            <p>${loan.location ? esc(loan.location) + ' · ' : ''}desde ${esc(fmtDate(loan.loaned_at))}</p>
           </div>
           <span class="loan-days ${daysClass(days, true)}" title="Dias desde o empréstimo">${esc(daysLabel(days))}</span>
         </div>
@@ -564,7 +564,7 @@ function renderReport() {
       <tr>
         <td>${esc(fmtDate(loan.loaned_at))}</td>
         <td>${esc(loan.borrower_name)}</td>
-        <td>${esc(loan.location)}</td>
+        <td>${esc(loan.location || '—')}</td>
         <td>${esc(item.description)}${loan.notes ? `<br><small style="color:var(--muted)">${esc(loan.notes)}</small>` : ''}</td>
         <td>${esc(item.quantity)}</td>
         <td><span class="loan-badge ${isReturned ? 'returned' : 'open'}">${isReturned ? 'Devolvido' : 'Emprestado'}</span></td>
