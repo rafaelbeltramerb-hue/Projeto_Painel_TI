@@ -155,7 +155,7 @@ function quickLinkItemHtml(item) {
     ? `<img src="${esc(item.image_url)}" alt="">`
     : `<svg viewBox="0 0 24 24" fill="none">${QUICKLINK_ICONS[item.icon_key] || QUICKLINK_ICONS.link}</svg>`;
   return `
-    <a href="${esc(item.url)}" target="_blank" data-tip="${esc(item.title)}">
+    <a href="${esc(item.url)}" target="${item.open_in_frame ? 'content-frame' : '_blank'}" data-tip="${esc(item.title)}">
       <span class="sidebar-icon" aria-hidden="true">${iconHtml}</span>
       <span class="sidebar-label">${esc(item.title)}</span>
     </a>
@@ -236,16 +236,13 @@ loadQuickLinks();
    SIDEBAR — DESTACAR ITEM ATIVO (Painel da TI / Administração)
    ============================================================ */
 
-const painelTiLink = $('#painelTiLink');
-const adminLink = $('#adminLink');
-const ferramentasLink = $('#ferramentasLink');
-const emprestimosLink = $('#emprestimosLink');
-const contentLinks = [painelTiLink, adminLink, ferramentasLink, emprestimosLink].filter(Boolean);
-
-contentLinks.forEach(link => {
-  link.addEventListener('click', () => {
-    contentLinks.forEach(l => l.classList.toggle('active', l === link));
-  });
+// Qualquer link do menu que abre dentro do portal (target=content-frame)
+// fica destacado como ativo ao clicar — inclusive os criados pelo Admin.
+$('#sidebar')?.addEventListener('click', (event) => {
+  const link = event.target.closest('a[target="content-frame"]');
+  if (!link) return;
+  document.querySelectorAll('#sidebar a.active').forEach(a => a.classList.remove('active'));
+  link.classList.add('active');
 });
 
 /* ============================================================

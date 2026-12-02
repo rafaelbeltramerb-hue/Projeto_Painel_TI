@@ -591,7 +591,7 @@ function renderQuickLinks() {
         <span class="card-admin-icon" aria-hidden="true">${item.image_url ? `<img src="${esc(item.image_url)}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:5px;">` : ADMIN_ICONS.folder}</span>
         <h4>${esc(item.title)}</h4>
       </div>
-      <p>${esc(item.url)}<br><small>${item.image_url ? 'Imagem própria' : 'Ícone: ' + esc(QL_ICON_LABEL[item.icon_key] || item.icon_key)}${item.group_name ? ' · Grupo: ' + esc(item.group_name) : ''}</small></p>
+      <p>${esc(item.url)}<br><small>${item.image_url ? 'Imagem própria' : 'Ícone: ' + esc(QL_ICON_LABEL[item.icon_key] || item.icon_key)}${item.group_name ? ' · Grupo: ' + esc(item.group_name) : ''}${item.open_in_frame ? ' · Abre no portal' : ''}</small></p>
       <div class="card-admin-actions">
         <button class="icon-btn" data-action="up" title="Mover para cima">↑</button>
         <button class="icon-btn" data-action="down" title="Mover para baixo">↓</button>
@@ -621,6 +621,7 @@ function openQuickLinkEditor(id) {
   $('#quickLinkIcon').value = item?.icon_key || 'link';
   $('#quickLinkImageUrl').value = item?.image_url || '';
   $('#quickLinkGroup').value = item?.group_name || '';
+  $('#quickLinkOpenInFrame').checked = !!item?.open_in_frame;
   $('#quickLinkMsg').textContent = '';
 
   showModal($('#quickLinkEditor'));
@@ -639,6 +640,7 @@ $('#quickLinkForm')?.addEventListener('submit', async (event) => {
   const icon_key = $('#quickLinkIcon').value;
   const image_url = $('#quickLinkImageUrl').value.trim();
   const group_name = $('#quickLinkGroup').value.trim();
+  const open_in_frame = $('#quickLinkOpenInFrame').checked;
   const msg = $('#quickLinkMsg');
 
   if (!title || !url) {
@@ -656,6 +658,12 @@ $('#quickLinkForm')?.addEventListener('submit', async (event) => {
     group_name: group_name || null,
     sort_order: existing?.sort_order ?? QUICK_LINKS.length
   };
+
+  // Só envia open_in_frame se marcado (ou se o link já tinha a coluna):
+  // assim nada quebra antes de rodar o supabase-quicklinks-frame.sql.
+  if (open_in_frame || (existing && 'open_in_frame' in existing)) {
+    payload.open_in_frame = open_in_frame;
+  }
 
   const ok = await saveQuickLink(payload);
 
@@ -690,6 +698,7 @@ async function saveQuickLink(payload) {
           title: payload.title, url: payload.url, icon_key: payload.icon_key,
           image_url: payload.image_url,
           group_name: payload.group_name,
+          ...('open_in_frame' in payload ? { open_in_frame: payload.open_in_frame } : {}),
           sort_order: payload.sort_order, updated_at: new Date().toISOString()
         })
         .eq('id', payload.id);
@@ -699,6 +708,7 @@ async function saveQuickLink(payload) {
         title: payload.title, url: payload.url, icon_key: payload.icon_key,
         image_url: payload.image_url,
         group_name: payload.group_name,
+        ...('open_in_frame' in payload ? { open_in_frame: payload.open_in_frame } : {}),
         sort_order: payload.sort_order, active: true
       });
       if (error) throw error;
